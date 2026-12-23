@@ -7,6 +7,7 @@ struct SyncSettingsView: View {
 
     @State private var url = ""
     @State private var key = ""
+    @State private var householdID = ""
     @State private var code = ""
     @State private var busy = false
     @State private var error: String?
@@ -123,19 +124,22 @@ struct SyncSettingsView: View {
                 .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
             TextField("anon / publishable key", text: $key)
                 .textInputAutocapitalization(.never).autocorrectionDisabled()
+            TextField("Haushalts-ID (nur zum Wiederherstellen)", text: $householdID)
+                .textInputAutocapitalization(.never).autocorrectionDisabled()
+                .font(.system(size: 14, design: .monospaced))
             Button {
                 Task { await create() }
             } label: {
                 HStack {
-                    Text("Haushalt anlegen")
+                    Text(householdID.isEmpty ? "Haushalt anlegen" : "Haushalt wiederherstellen")
                     if busy { Spacer(); ProgressView() }
                 }
             }
             .disabled(url.isEmpty || key.isEmpty || busy)
         } header: {
-            Text("Neuen Haushalt anlegen")
+            Text("Neuen Haushalt anlegen oder wiederherstellen")
         } footer: {
-            Text("1. Kostenloses Projekt auf supabase.com anlegen.\n2. Im SQL-Editor die Datei supabase/schema.sql aus dem Repository ausführen.\n3. Unter Project Settings → API die URL und den anon- bzw. publishable-Key hier eintragen.")
+            Text("1. Kostenloses Projekt auf supabase.com anlegen.\n2. Im SQL-Editor die Datei supabase/schema.sql aus dem Repository ausführen.\n3. Unter Project Settings → API die URL und den anon- bzw. publishable-Key hier eintragen.\n\nWiederherstellen: Die Haushalts-ID steht in Supabase unter Table Editor → records → Spalte household_id.")
         }
 
         if let error {
@@ -149,7 +153,13 @@ struct SyncSettingsView: View {
         busy = true
         defer { busy = false }
         error = nil
-        let c = SyncConfig(url: url.trimmingCharacters(in: .whitespaces), key: key.trimmingCharacters(in: .whitespaces), household: UUID())
+        let existing = householdID.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !existing.isEmpty && UUID(uuidString: existing) == nil {
+            error = "Die Haushalts-ID ist ungültig (Format wie 1a2b3c4d-…)."
+            return
+        }
+        let c = SyncConfig(url: url.trimmingCharacters(in: .whitespaces), key: key.trimmingCharacters(in: .whitespaces),
+                           household: UUID(uuidString: existing) ?? UUID())
         do { try await engine.connect(c) } catch { self.error = error.localizedDescription }
     }
 

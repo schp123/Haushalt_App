@@ -1,1 +1,1 @@
-Neu: Verteilung über TestFlight vorbereitet.
+Neu: TestFlight-Verteilung; Haushalt per ID wiederherstellen.

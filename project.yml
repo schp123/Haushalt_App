@@ -12,6 +12,7 @@ targets:
   Wocheneinkauf:
     type: application
     platform: iOS
+    scheme: {}
     sources:
       - Sources
     info:

@@ -1,1 +1,1 @@
-Neu: Updates direkt über SideStore – Kammer meldet neue Versionen selbst.
+Neu: Verteilung über TestFlight vorbereitet.
